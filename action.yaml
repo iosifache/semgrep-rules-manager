@@ -1,5 +1,9 @@
 name: Semgrep x semgrep-rules-manager
 description: Runs Semgrep with all rules from semgrep-rules-manager.
+outputs:
+  sarif-id:
+    description: GitHub code scanning upload ID
+    value: ${{ steps.upload.outputs.sarif-id }}
 author: George-Andrei Iosif
 branding:
   icon: search
@@ -30,6 +34,7 @@ runs:
         PATH="$work_dir/scanner/bin:$PATH" SEMGREP_RULES="$work_dir/rules" \
           "$work_dir/scanner/bin/semgrep" ci --sarif --output=semgrep.sarif
     - name: Upload SARIF file for GitHub Advanced Security Dashboard
+      id: upload
       uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
       with:
         sarif_file: semgrep.sarif
