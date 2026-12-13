@@ -28,11 +28,16 @@ jobs:
           sudo snap wait system seed.loaded
           sudo snap install snapcraft --classic --channel=9.x/stable
           /snap/bin/snapcraft --version
-      - name: Build the local checkout on core26
+      - name: Set up the LXD build provider
+        uses: canonical/setup-lxd@8c6a87bfb56aa48f3fb9b830baa18562d8bfd4ee # v1
+        with:
+          channel: '5.21/stable'
+      - name: Build in a Snapcraft-managed Core 26 environment
+        env:
+          SNAPCRAFT_BUILD_ENVIRONMENT: lxd
         run: |
-          apt-cache policy libpython3.14-minimal python3.14-venv
           build_log="$RUNNER_TEMP/snapcraft-build.log"
-          if ! sudo /snap/bin/snapcraft pack --destructive-mode --platform amd64 --output "$RUNNER_TEMP/semgrep-rules-manager.snap" >"$build_log" 2>&1; then
+          if ! /snap/bin/snapcraft pack --platform amd64 --output "$RUNNER_TEMP/semgrep-rules-manager.snap" >"$build_log" 2>&1; then
             message="$(tail -n 35 "$build_log")"
             message="${message//%/%25}"
             message="${message//$'\n'/%0A}"
