@@ -7,27 +7,29 @@ branding:
 runs:
   using: 'composite'
   steps:
-    - name: Download additional rules from third-party rules
-      shell: bash
-      run: |
-        pip install semgrep-rules-manager
-        mkdir /tmp/rules
-        semgrep-rules-manager --dir /tmp/rules download
-    - name: Install Semgrep
-      id: semgrep-install
-      shell: bash
-      run: |
-        pip install semgrep
     - name: Use the current repository
-      uses: actions/checkout@v3
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
     - name: Run Semgrep with the additional rules
       shell: bash
-      run: |
-        semgrep ci --sarif --output=semgrep.sarif
       env:
-        SEMGREP_RULES: "/tmp/rules"
+        RULES_MANAGER_PATH: ${{ github.action_path }}
+      run: |
+        work_dir="$(mktemp -d "$RUNNER_TEMP/semgrep-rules-manager.XXXXXX")"
+        trap 'rm -rf "$work_dir"' EXIT
+
+        # Semgrep uses a different Click version from the rules manager.
+        python3 -m venv "$work_dir/manager"
+        "$work_dir/manager/bin/python" -m pip install "$RULES_MANAGER_PATH"
+        mkdir "$work_dir/rules"
+        "$work_dir/manager/bin/semgrep-rules-manager" --dir "$work_dir/rules" download
+
+        python3 -m venv "$work_dir/scanner"
+        "$work_dir/scanner/bin/python" -m pip install 'semgrep==1.189.0'
+        SEMGREP_RULES="$work_dir/rules" "$work_dir/scanner/bin/semgrep" ci --sarif --output=semgrep.sarif
     - name: Upload SARIF file for GitHub Advanced Security Dashboard
-      uses: github/codeql-action/upload-sarif@v2
+      uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
       with:
         sarif_file: semgrep.sarif
-      if: always()
+      if: always() && hashFiles('semgrep.sarif') != ''

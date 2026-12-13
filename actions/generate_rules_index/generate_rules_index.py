@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import json
+import tempfile
 import typing
 
 
@@ -39,7 +40,7 @@ def dump_to_index_file(table: list) -> None:
 
 
 def main() -> None:
-    sources = read_sources("/tmp")
+    sources = read_sources(tempfile.gettempdir())
     index = create_index_from_rules(sources)
 
     dump_to_index_file(index)

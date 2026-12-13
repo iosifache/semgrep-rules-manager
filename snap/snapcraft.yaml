@@ -12,8 +12,6 @@ parts:
   semgrep-rules-manager:
     plugin: python
     source: .
-    python-packages:
-      - semgrep-rules-manager
     stage-packages:
       - git
 

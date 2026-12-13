@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+import tempfile
 import typing
 
 import tabulate
@@ -49,7 +50,7 @@ def stringify_lang_counter(counter: collections.Counter) -> str:
 
 def main() -> None:
     # Convert generator to list to allow multiple iterations
-    sources = list(read_sources("/tmp"))
+    sources = list(read_sources(tempfile.gettempdir()))
 
     source_count = len(sources)
     rules_count = sum(
