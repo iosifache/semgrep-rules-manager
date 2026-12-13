@@ -49,7 +49,18 @@ jobs:
           poetry run semgrep-rules-manager --dir "$TMPDIR" download
           poetry run generate-readmes
           poetry run generate-rules-index
-          poetry run python -c 'import json, yaml; assert {row["parent_source"] for row in json.load(open("semgrep_rules_manager/data/index.json"))} == set(yaml.safe_load(open("semgrep_rules_manager/data/sources.yaml")))'
+          poetry run python - <<'PY'
+          import json
+          from pathlib import Path
+
+          import yaml
+
+          index = json.loads(Path("semgrep_rules_manager/data/index.json").read_text())
+          sources = yaml.safe_load(Path("semgrep_rules_manager/data/sources.yaml").read_text())
+          assert {row["parent_source"] for row in index} == set(sources)
+          for name in ("README.md", "README.pypi.md"):
+              assert f"{len(index)} indexed Semgrep rules" in Path(name).read_text(), name
+          PY
       - name: Commit generated changes on main
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |

@@ -8,7 +8,7 @@ Despite the fact that there is an open source repository containing community ru
 
 The goal of **`semgrep-rules-manager`** is to collect **high-quality Semgrep rules from third-party sources**. It allows you to examine information about a source, download it, and check for and retrieve remote updates. If a downloaded source no longer meets your requirements, `semgrep-rules-manager` can handle deletion procedures.
 
-At the moment, <!-- SOURCES_COUNT --> sources are tracked, with <!-- RULES_COUNT --> different Semgrep rules.
+At the moment, <!-- SOURCES_COUNT --> sources are tracked, with <!-- RULES_COUNT --> indexed Semgrep rules.
 
 ## Included <!-- RULES_COUNT --> rules
 

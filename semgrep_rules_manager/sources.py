@@ -135,10 +135,15 @@ class Source:
             shutil.rmtree(self.location)
 
     def count_all_rules(self) -> int:
-        per_language_count = self.count_rules(beautified=False)
-        total_rules = sum(per_language_count.values())
+        downloaded = self.is_downloaded
+        if not downloaded:
+            self.download()
 
-        return total_rules
+        rules_count = sum(len(rules_file.rules) for rules_file in self.get_rule_files())
+        if not downloaded:
+            self.remove()
+
+        return rules_count
 
     def count_rules(self, beautified: bool = False) -> typing.Dict[str, int]:
         downloaded = self.is_downloaded
