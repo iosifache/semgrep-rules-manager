@@ -1,15 +1,25 @@
 name: semgrep-rules-manager
 version: '0.3'
-base: core22
-architectures:
-  - build-on: amd64
-  - build-on: arm64
-  - build-on: armhf
+base: core26
+platforms:
+  amd64:
+  arm64:
+  armhf:
 grade: stable
 confinement: strict
 
 parts:
+  python-runtime:
+    plugin: nil
+    stage-packages:
+      - libpython3.14-minimal
+      - libpython3.14-stdlib
+      - python3-minimal
+      - python3.14-minimal
+      - python3.14-venv
+
   semgrep-rules-manager:
+    after: [python-runtime]
     plugin: python
     source: .
     stage-packages:

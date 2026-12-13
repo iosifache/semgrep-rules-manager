@@ -1,0 +1,41 @@
+name: Verify Snap package
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'deps/**'
+    paths:
+      - snap/**
+      - pyproject.toml
+      - semgrep_rules_manager/**
+      - .github/workflows/verify_snap.yaml
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Snapcraft
+        run: |
+          if ! command -v snap >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y snapd
+          fi
+          sudo systemctl start snapd.socket
+          sudo snap wait system seed.loaded
+          sudo snap install snapcraft --classic --channel=9.x/stable
+          /snap/bin/snapcraft --version
+      - name: Build the local checkout on core26
+        run: sudo /snap/bin/snapcraft pack --destructive-mode --platform amd64 --output "$RUNNER_TEMP/semgrep-rules-manager.snap"
+      - name: Install and exercise the confined CLI
+        run: |
+          sudo snap install --dangerous "$RUNNER_TEMP/semgrep-rules-manager.snap"
+          snap run semgrep-rules-manager --help
+          rules_dir="$HOME/semgrep-snap-rules"
+          mkdir "$rules_dir"
+          snap run semgrep-rules-manager --dir "$rules_dir" download --source community
+          test -d "$rules_dir/community/.git"
+          snap run semgrep-rules-manager --dir "$rules_dir" list --source community
