@@ -99,3 +99,15 @@ apiiro:
   repository_branch: main
   author: apiiro
   license: MIT
+agentic-semgrep-rules:
+  description: Custom Semgrep rules from basitalisandhu
+  repository_url: https://github.com/basitalisandhu/agentic-semgrep-rules
+  repository_branch: main
+  author: basitalisandhu
+  license:
+semsec:
+  description: Semgrep security rules from RobustaStudio
+  repository_url: https://github.com/RobustaStudio/semsec
+  repository_branch: main
+  author: RobustaStudio
+  license:
