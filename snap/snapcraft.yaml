@@ -1,5 +1,5 @@
 name: semgrep-rules-manager
-version: '0.3'
+version: '0.5.0'
 base: core26
 platforms:
   amd64:
