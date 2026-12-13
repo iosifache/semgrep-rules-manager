@@ -20,8 +20,8 @@ jobs:
           persist-credentials: false
       - name: Install Snapcraft
         run: |
+          sudo apt-get update
           if ! command -v snap >/dev/null; then
-            sudo apt-get update
             sudo apt-get install -y snapd
           fi
           sudo systemctl start snapd.socket
@@ -30,6 +30,7 @@ jobs:
           /snap/bin/snapcraft --version
       - name: Build the local checkout on core26
         run: |
+          apt-cache policy libpython3.14-minimal python3.14-venv
           build_log="$RUNNER_TEMP/snapcraft-build.log"
           if ! sudo /snap/bin/snapcraft pack --destructive-mode --platform amd64 --output "$RUNNER_TEMP/semgrep-rules-manager.snap" >"$build_log" 2>&1; then
             message="$(tail -n 35 "$build_log")"
