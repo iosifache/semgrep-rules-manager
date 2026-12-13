@@ -27,7 +27,8 @@ runs:
 
         python3 -m venv "$work_dir/scanner"
         "$work_dir/scanner/bin/python" -m pip install 'semgrep==1.189.0'
-        SEMGREP_RULES="$work_dir/rules" "$work_dir/scanner/bin/semgrep" ci --sarif --output=semgrep.sarif
+        PATH="$work_dir/scanner/bin:$PATH" SEMGREP_RULES="$work_dir/rules" \
+          "$work_dir/scanner/bin/semgrep" ci --sarif --output=semgrep.sarif
     - name: Upload SARIF file for GitHub Advanced Security Dashboard
       uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
       with:
